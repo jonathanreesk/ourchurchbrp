@@ -3,6 +3,7 @@ import { Type } from 'lucide-react';
 
 export const MIN_TEXT_SIZE = 14;
 export const MAX_TEXT_SIZE = 32;
+const POPOVER_WIDTH = 224;
 
 interface TextSizeControlProps {
   /** Reading text size in pixels. */
@@ -17,7 +18,27 @@ interface TextSizeControlProps {
  */
 export function TextSizeControl({ size, onChange, dark = false }: TextSizeControlProps) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Place the popover under the button, clamped so it never runs off-screen.
+  useEffect(() => {
+    if (!open) return;
+    function place() {
+      const r = buttonRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const left = Math.min(Math.max(8, r.left), window.innerWidth - POPOVER_WIDTH - 8);
+      setPos({ top: r.bottom + 8, left: Math.max(8, left) });
+    }
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
 
   // Close when tapping/clicking anywhere outside the control.
   useEffect(() => {
@@ -43,6 +64,7 @@ export function TextSizeControl({ size, onChange, dark = false }: TextSizeContro
   return (
     <div ref={ref} className="relative">
       <button
+        ref={buttonRef}
         onClick={() => setOpen(o => !o)}
         aria-label="Text size"
         aria-expanded={open}
@@ -56,9 +78,10 @@ export function TextSizeControl({ size, onChange, dark = false }: TextSizeContro
         <Type className={dark ? 'w-3.5 h-3.5 text-white/60' : 'w-5 h-5 text-slate-700'} />
       </button>
 
-      {open && (
+      {open && pos && (
         <div
-          className={`absolute left-0 top-full mt-2 z-50 w-56 rounded-xl shadow-xl px-3 py-3 flex items-center gap-2.5 ${
+          style={{ top: pos.top, left: pos.left, width: POPOVER_WIDTH }}
+          className={`fixed z-50 rounded-xl shadow-xl px-3 py-3 flex items-center gap-2.5 ${
             dark ? 'bg-slate-800 border border-white/15' : 'bg-white border border-slate-200'
           }`}
         >
