@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { ReadingPlan as ReadingPlanType, BibleVersion } from '../types';
 import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
+import { HindiScriptToggle } from './HindiScriptToggle';
 import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
@@ -342,6 +343,9 @@ export function ReadingPlan() {
                         <h4 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 text-center">
                           {expandBookName(selectedPassage)}
                         </h4>
+                        <div className="flex justify-center -mt-1 mb-4 empty:hidden">
+                          <HindiScriptToggle version={version} onChange={setVersion} />
+                        </div>
                         <div className="mx-auto">
                           <div className="text-slate-700 leading-relaxed" style={{ fontSize: `${textSize}px` }}>
                             {passageText.split('\n').map((verse, idx) => {
