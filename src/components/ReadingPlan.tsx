@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, BookOpen, Calendar, Check, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { ReadingPlan as ReadingPlanType, BibleVersion } from '../types';
@@ -10,6 +10,18 @@ import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl
 function getCSTDate() {
   // Use local timezone to avoid date parsing issues
   return new Date();
+}
+
+const VERSION_KEY = 'bible-version';
+const ALL_VERSIONS: BibleVersion[] = ['ESV', 'NIV', 'NLT', 'AYT', 'HIN', 'HINR'];
+
+/** The version the reader picked last time, so they don't have to choose it again. */
+function loadVersion(): BibleVersion {
+  try {
+    const v = localStorage.getItem(VERSION_KEY) as BibleVersion | null;
+    if (v && ALL_VERSIONS.includes(v)) return v;
+  } catch { /* storage unavailable */ }
+  return 'ESV';
 }
 
 const TEXT_SIZE_KEY = 'reading-text-size';
@@ -27,7 +39,11 @@ export function ReadingPlan() {
   const [reading, setReading] = useState<ReadingPlanType | null>(null);
   const [selectedPassage, setSelectedPassage] = useState<string | null>(null);
   const [passageText, setPassageText] = useState<string>('');
-  const [version, setVersion] = useState<BibleVersion>('ESV');
+  const [version, setVersionState] = useState<BibleVersion>(loadVersion);
+  const setVersion = useCallback((v: BibleVersion) => {
+    setVersionState(v);
+    try { localStorage.setItem(VERSION_KEY, v); } catch { /* storage unavailable */ }
+  }, []);
   const [loading, setLoading] = useState(true);
   const [loadingPassage, setLoadingPassage] = useState(false);
   const [completedPassages, setCompletedPassages] = useState<Set<string>>(new Set());
