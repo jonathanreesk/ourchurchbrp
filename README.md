@@ -25,6 +25,6 @@ A Bible reading plan application with ESV, NIV, and NLT translations.
 
 ## Bible Translations
 
-The Bible translations (ESV, NIV, NLT, the Indonesian AYT, and Hindi HIN) are included as JSON files in `/public/bible/`. The English versions were generated from Bible Gateway using the [bible-translations](https://github.com/jadenzaleski/bible-translations) repository.
+The Bible translations (ESV, NIV, NLT, the Indonesian AYT, Hindi HIN, and romanized Hindi HINR) are included as JSON files in `/public/bible/`. The English versions were generated from Bible Gateway using the [bible-translations](https://github.com/jadenzaleski/bible-translations) repository.
 
 **Note:** ESV, NIV, and NLT are copyrighted translations. This repository includes them for personal, non-commercial, educational use only.
