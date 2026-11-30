@@ -1,13 +1,25 @@
 import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, BookOpen, Calendar, Check, CheckCircle2, Type } from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen, Calendar, Check, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { ReadingPlan as ReadingPlanType, BibleVersion } from '../types';
 import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
+import { HindiScriptToggle } from './HindiScriptToggle';
+import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
   // Use local timezone to avoid date parsing issues
   return new Date();
+}
+
+const TEXT_SIZE_KEY = 'reading-text-size';
+
+function loadTextSize(fallback: number): number {
+  try {
+    const n = Number(localStorage.getItem(TEXT_SIZE_KEY));
+    if (n >= MIN_TEXT_SIZE && n <= MAX_TEXT_SIZE) return n;
+  } catch { /* storage unavailable */ }
+  return fallback;
 }
 
 export function ReadingPlan() {
@@ -20,7 +32,7 @@ export function ReadingPlan() {
   const [loadingPassage, setLoadingPassage] = useState(false);
   const [completedPassages, setCompletedPassages] = useState<Set<string>>(new Set());
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [textSize, setTextSize] = useState<'small' | 'medium' | 'large'>('medium');
+  const [textSize, setTextSize] = useState<number>(() => loadTextSize(18));
 
   useEffect(() => {
     loadReading(currentDate);
@@ -130,24 +142,10 @@ export function ReadingPlan() {
     setShowDatePicker(false);
   }
 
-  function increaseTextSize() {
-    if (textSize === 'small') setTextSize('medium');
-    else if (textSize === 'medium') setTextSize('large');
+  function changeTextSize(size: number) {
+    setTextSize(size);
+    try { localStorage.setItem(TEXT_SIZE_KEY, String(size)); } catch { /* storage unavailable */ }
   }
-
-  function decreaseTextSize() {
-    if (textSize === 'large') setTextSize('medium');
-    else if (textSize === 'medium') setTextSize('small');
-  }
-
-  const getTextSizeClass = () => {
-    switch (textSize) {
-      case 'small': return 'text-base leading-relaxed';
-      case 'medium': return 'text-lg leading-relaxed';
-      case 'large': return 'text-xl leading-relaxed';
-      default: return 'text-lg leading-relaxed';
-    }
-  };
 
   const getDayOfWeek = (date: Date) => {
     return date.toLocaleDateString('en-US', { weekday: 'long' });
@@ -292,27 +290,8 @@ export function ReadingPlan() {
                   <h3 className="text-lg font-semibold text-slate-900">
                     Today's Reading
                   </h3>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1 border border-slate-300 rounded-lg p-1">
-                      <button
-                        onClick={decreaseTextSize}
-                        disabled={textSize === 'small'}
-                        className="p-2 hover:bg-slate-100 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Decrease text size"
-                        title="Smaller text"
-                      >
-                        <Type className="w-4 h-4 text-slate-700" />
-                      </button>
-                      <button
-                        onClick={increaseTextSize}
-                        disabled={textSize === 'large'}
-                        className="p-2 hover:bg-slate-100 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Increase text size"
-                        title="Larger text"
-                      >
-                        <Type className="w-5 h-5 text-slate-700" />
-                      </button>
-                    </div>
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <TextSizeControl size={textSize} onChange={changeTextSize} />
                     <VersionSelector
                       version={version}
                       onChange={setVersion}
@@ -364,8 +343,11 @@ export function ReadingPlan() {
                         <h4 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 text-center">
                           {expandBookName(selectedPassage)}
                         </h4>
+                        <div className="flex justify-center -mt-1 mb-4 empty:hidden">
+                          <HindiScriptToggle version={version} onChange={setVersion} />
+                        </div>
                         <div className="mx-auto">
-                          <div className={`text-slate-700 ${getTextSizeClass()}`}>
+                          <div className="text-slate-700 leading-relaxed" style={{ fontSize: `${textSize}px` }}>
                             {passageText.split('\n').map((verse, idx) => {
                               // Check for chapter headers
                               const chapterMatch = verse.match(/^CHAPTER (\d+)$/);
