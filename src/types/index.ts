@@ -13,7 +13,7 @@ export interface CompletedReading {
   created_at: string;
 }
 
-export type BibleVersion = 'ESV' | 'NIV' | 'NLT' | 'AYT';
+export type BibleVersion = 'ESV' | 'NIV' | 'NLT' | 'AYT' | 'HIN';
 
 export interface BiblePassage {
   reference: string;
