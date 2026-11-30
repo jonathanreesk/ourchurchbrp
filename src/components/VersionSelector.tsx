@@ -6,7 +6,7 @@ interface VersionSelectorProps {
 }
 
 export function VersionSelector({ version, onChange }: VersionSelectorProps) {
-  const versions: BibleVersion[] = ['ESV', 'NIV', 'NLT'];
+  const versions: BibleVersion[] = ['ESV', 'NIV', 'NLT', 'AYT'];
 
   return (
     <div className="flex gap-2">
