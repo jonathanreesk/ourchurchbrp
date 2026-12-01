@@ -5,6 +5,7 @@ import { ReadingPlan as ReadingPlanType, BibleVersion } from '../types';
 import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
 import { HindiScriptToggle } from './HindiScriptToggle';
+import { ShareButton } from './ShareButton';
 import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
@@ -303,9 +304,12 @@ export function ReadingPlan() {
             {reading ? (
               <>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-                  <h3 className="text-lg font-semibold text-slate-900">
-                    Today's Reading
-                  </h3>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-slate-900">
+                      Today's Reading
+                    </h3>
+                    <ShareButton reading={reading.reading} />
+                  </div>
                   <div className="flex items-start gap-2 sm:gap-3">
                     <TextSizeControl size={textSize} onChange={changeTextSize} />
                     <VersionSelector
