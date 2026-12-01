@@ -329,18 +329,167 @@ export function localizeReference(reference: string, version: BibleVersion): str
 // AYT's own short book names (as used in the AYT source), e.g. "Kej", "Mzm".
 const ID_SHORT_BOOKS = ["Kej", "Kel", "Im", "Bil", "Ul", "Yos", "Hak", "Rut", "1Sam", "2Sam", "1Raj", "2Raj", "1Taw", "2Taw", "Ezr", "Neh", "Est", "Ayb", "Mzm", "Ams", "Pkh", "Kid", "Yes", "Yer", "Rat", "Yeh", "Dan", "Hos", "Yl", "Am", "Ob", "Yun", "Mi", "Nah", "Hab", "Zef", "Hag", "Za", "Mal", "Mat", "Mrk", "Luk", "Yoh", "Kis", "Rm", "1Kor", "2Kor", "Gal", "Ef", "Flp", "Kol", "1Tes", "2Tes", "1Tim", "2Tim", "Tit", "Flm", "Ibr", "Yak", "1Ptr", "2Ptr", "1Yoh", "2Yoh", "3Yoh", "Yud", "Why"];
 
+// Hindi short names for passage buttons. Hindi has no single standard set, so
+// these keep the main word of multi-word names and cut long names after a full
+// syllable (e.g. भजन संहिता -> भजन, लैव्यव्यवस्था -> लैव्य). Short names stay whole.
+const HI_SHORT_BOOKS = [
+  "उत्पत्ति",
+  "निर्गमन",
+  "लैव्य",
+  "गिनती",
+  "व्यव",
+  "यहोशू",
+  "न्याय",
+  "रूत",
+  "1 शमूएल",
+  "2 शमूएल",
+  "1 राजा",
+  "2 राजा",
+  "1 इतिहास",
+  "2 इतिहास",
+  "एज्रा",
+  "नहेम",
+  "एस्तेर",
+  "अय्यूब",
+  "भजन",
+  "नीति",
+  "सभो",
+  "श्रेष्ठ",
+  "यशा",
+  "यिर्म",
+  "विलाप",
+  "यहेज",
+  "दानि",
+  "होशे",
+  "योएल",
+  "आमोस",
+  "ओबद",
+  "योना",
+  "मीका",
+  "नहूम",
+  "हबक",
+  "सपन",
+  "हाग्गै",
+  "जकर",
+  "मलाकी",
+  "मत्ती",
+  "मरकुस",
+  "लूका",
+  "यूहन्ना",
+  "प्रेरितों",
+  "रोमियों",
+  "1 कुरि",
+  "2 कुरि",
+  "गला",
+  "इफि",
+  "फिलि",
+  "कुलु",
+  "1 थिस्स",
+  "2 थिस्स",
+  "1 तीमु",
+  "2 तीमु",
+  "तीतुस",
+  "फिले",
+  "इब्रा",
+  "याकूब",
+  "1 पतरस",
+  "2 पतरस",
+  "1 यूहन्ना",
+  "2 यूहन्ना",
+  "3 यूहन्ना",
+  "यहूदा",
+  "प्रका",
+];
+
+// The same short names in Roman script, transliterated like the HIN-R text.
+const HI_LATN_SHORT_BOOKS = [
+  "Utpatti",
+  "Nirgaman",
+  "Laivya",
+  "Gintee",
+  "Vyav",
+  "Yahoshoo",
+  "Nyaay",
+  "Root",
+  "1 Shamooel",
+  "2 Shamooel",
+  "1 Raaja",
+  "2 Raaja",
+  "1 Itihaas",
+  "2 Itihaas",
+  "Ejra",
+  "Nahem",
+  "Ester",
+  "Ayyoob",
+  "Bhajan",
+  "Neeti",
+  "Sabho",
+  "Shreshth",
+  "Yasha",
+  "Yirm",
+  "Vilaap",
+  "Yahej",
+  "Daani",
+  "Hoshe",
+  "Yoel",
+  "Aamos",
+  "Obad",
+  "Yona",
+  "Meeka",
+  "Nahoom",
+  "Habak",
+  "Sapan",
+  "Haaggai",
+  "Jakar",
+  "Malaakee",
+  "Mattee",
+  "Markus",
+  "Looka",
+  "Yoohanna",
+  "Preriton",
+  "Romiyon",
+  "1 Kuri",
+  "2 Kuri",
+  "Gala",
+  "Iphi",
+  "Phili",
+  "Kulu",
+  "1 Thiss",
+  "2 Thiss",
+  "1 Teemu",
+  "2 Teemu",
+  "Teetus",
+  "Phile",
+  "Ibra",
+  "Yaakoob",
+  "1 Patras",
+  "2 Patras",
+  "1 Yoohanna",
+  "2 Yoohanna",
+  "3 Yoohanna",
+  "Yahooda",
+  "Praka",
+];
+
+const SHORT_BOOKS: Record<Exclude<ReadingLanguage, 'en'>, string[]> = {
+  id: ID_SHORT_BOOKS,
+  hi: HI_SHORT_BOOKS,
+  'hi-Latn': HI_LATN_SHORT_BOOKS,
+};
+
 /**
- * Short label for a passage button, e.g. "Gen 1-2" -> "Kej 1-2" for AYT.
- * Takes the full English reference (after expanding abbreviations) and the
- * original short reference; returns the original for versions without
- * standard short names.
+ * Short label for a passage button, e.g. "Gen 1-2" -> "Kej 1-2" (AYT),
+ * "Ps 23" -> "भजन 23" (HIN) or "Bhajan 23" (HIN-R). Takes the full English
+ * reference (after expanding abbreviations) and the original short reference;
+ * English versions keep the original.
  */
 export function shortReference(fullEnglishReference: string, original: string, version: BibleVersion): string {
-  if (readingLanguage(version) !== 'id') return original;
+  const lang = readingLanguage(version);
+  if (lang === 'en') return original;
   const lower = fullEnglishReference.toLowerCase();
   for (const [name, i] of EN_LOOKUP) {
     if (lower.startsWith(name) && (lower.length === name.length || lower[name.length] === ' ')) {
-      return ID_SHORT_BOOKS[i] + fullEnglishReference.slice(name.length);
+      return SHORT_BOOKS[lang][i] + fullEnglishReference.slice(name.length);
     }
   }
   return original;

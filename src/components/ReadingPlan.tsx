@@ -242,7 +242,7 @@ export function ReadingPlan() {
                   >
                     <Calendar className="w-5 h-5" />
                   </button>
-                  <span className="text-sm font-medium uppercase tracking-wide">
+                  <span className={`text-sm font-medium uppercase ${version === 'HIN' ? 'tracking-normal' : 'tracking-wide'}`}>
                     {formatWeekday(currentDate, version)}
                   </span>
                 </div>
