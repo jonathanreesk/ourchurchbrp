@@ -1,0 +1,374 @@
+import { BibleVersion } from '../types';
+
+/**
+ * Display language for the reading itself (passage titles, book names,
+ * chapter headings and the date), following the chosen Bible version.
+ * App menus stay in English.
+ */
+export type ReadingLanguage = 'en' | 'id' | 'hi' | 'hi-Latn';
+
+export function readingLanguage(version: BibleVersion): ReadingLanguage {
+  switch (version) {
+    case 'AYT': return 'id';
+    case 'HIN': return 'hi';
+    case 'HINR': return 'hi-Latn';
+    default: return 'en';
+  }
+}
+
+// Canonical English book names, in Bible order.
+const EN_BOOKS = [
+  "Genesis",
+  "Exodus",
+  "Leviticus",
+  "Numbers",
+  "Deuteronomy",
+  "Joshua",
+  "Judges",
+  "Ruth",
+  "1 Samuel",
+  "2 Samuel",
+  "1 Kings",
+  "2 Kings",
+  "1 Chronicles",
+  "2 Chronicles",
+  "Ezra",
+  "Nehemiah",
+  "Esther",
+  "Job",
+  "Psalm",
+  "Proverbs",
+  "Ecclesiastes",
+  "Song Of Solomon",
+  "Isaiah",
+  "Jeremiah",
+  "Lamentations",
+  "Ezekiel",
+  "Daniel",
+  "Hosea",
+  "Joel",
+  "Amos",
+  "Obadiah",
+  "Jonah",
+  "Micah",
+  "Nahum",
+  "Habakkuk",
+  "Zephaniah",
+  "Haggai",
+  "Zechariah",
+  "Malachi",
+  "Matthew",
+  "Mark",
+  "Luke",
+  "John",
+  "Acts",
+  "Romans",
+  "1 Corinthians",
+  "2 Corinthians",
+  "Galatians",
+  "Ephesians",
+  "Philippians",
+  "Colossians",
+  "1 Thessalonians",
+  "2 Thessalonians",
+  "1 Timothy",
+  "2 Timothy",
+  "Titus",
+  "Philemon",
+  "Hebrews",
+  "James",
+  "1 Peter",
+  "2 Peter",
+  "1 John",
+  "2 John",
+  "3 John",
+  "Jude",
+  "Revelation",
+];
+
+// Indonesian (LAI / AYT) book names.
+const ID_BOOKS = [
+  "Kejadian",
+  "Keluaran",
+  "Imamat",
+  "Bilangan",
+  "Ulangan",
+  "Yosua",
+  "Hakim-Hakim",
+  "Rut",
+  "1 Samuel",
+  "2 Samuel",
+  "1 Raja-Raja",
+  "2 Raja-Raja",
+  "1 Tawarikh",
+  "2 Tawarikh",
+  "Ezra",
+  "Nehemia",
+  "Ester",
+  "Ayub",
+  "Mazmur",
+  "Amsal",
+  "Pengkhotbah",
+  "Kidung Agung",
+  "Yesaya",
+  "Yeremia",
+  "Ratapan",
+  "Yehezkiel",
+  "Daniel",
+  "Hosea",
+  "Yoel",
+  "Amos",
+  "Obaja",
+  "Yunus",
+  "Mikha",
+  "Nahum",
+  "Habakuk",
+  "Zefanya",
+  "Hagai",
+  "Zakharia",
+  "Maleakhi",
+  "Matius",
+  "Markus",
+  "Lukas",
+  "Yohanes",
+  "Kisah Para Rasul",
+  "Roma",
+  "1 Korintus",
+  "2 Korintus",
+  "Galatia",
+  "Efesus",
+  "Filipi",
+  "Kolose",
+  "1 Tesalonika",
+  "2 Tesalonika",
+  "1 Timotius",
+  "2 Timotius",
+  "Titus",
+  "Filemon",
+  "Ibrani",
+  "Yakobus",
+  "1 Petrus",
+  "2 Petrus",
+  "1 Yohanes",
+  "2 Yohanes",
+  "3 Yohanes",
+  "Yudas",
+  "Wahyu",
+];
+
+// Hindi book names.
+const HI_BOOKS = [
+  "उत्पत्ति",
+  "निर्गमन",
+  "लैव्यव्यवस्था",
+  "गिनती",
+  "व्यवस्थाविवरण",
+  "यहोशू",
+  "न्यायियों",
+  "रूत",
+  "1 शमूएल",
+  "2 शमूएल",
+  "1 राजाओं",
+  "2 राजाओं",
+  "1 इतिहास",
+  "2 इतिहास",
+  "एज्रा",
+  "नहेम्याह",
+  "एस्तेर",
+  "अय्यूब",
+  "भजन संहिता",
+  "नीतिवचन",
+  "सभोपदेशक",
+  "श्रेष्ठगीत",
+  "यशायाह",
+  "यिर्मयाह",
+  "विलापगीत",
+  "यहेजकेल",
+  "दानिय्येल",
+  "होशे",
+  "योएल",
+  "आमोस",
+  "ओबद्याह",
+  "योना",
+  "मीका",
+  "नहूम",
+  "हबक्कूक",
+  "सपन्याह",
+  "हाग्गै",
+  "जकर्याह",
+  "मलाकी",
+  "मत्ती",
+  "मरकुस",
+  "लूका",
+  "यूहन्ना",
+  "प्रेरितों के काम",
+  "रोमियों",
+  "1 कुरिन्थियों",
+  "2 कुरिन्थियों",
+  "गलातियों",
+  "इफिसियों",
+  "फिलिप्पियों",
+  "कुलुस्सियों",
+  "1 थिस्सलुनीकियों",
+  "2 थिस्सलुनीकियों",
+  "1 तीमुथियुस",
+  "2 तीमुथियुस",
+  "तीतुस",
+  "फिलेमोन",
+  "इब्रानियों",
+  "याकूब",
+  "1 पतरस",
+  "2 पतरस",
+  "1 यूहन्ना",
+  "2 यूहन्ना",
+  "3 यूहन्ना",
+  "यहूदा",
+  "प्रकाशितवाक्य",
+];
+
+// Hindi book names in Roman script, transliterated the same way as the HIN-R text.
+const HI_LATN_BOOKS = [
+  "Utpatti",
+  "Nirgaman",
+  "Laivyavyavastha",
+  "Gintee",
+  "Vyavasthaavivran",
+  "Yahoshoo",
+  "Nyaayiyon",
+  "Root",
+  "1 Shamooel",
+  "2 Shamooel",
+  "1 Raajaaon",
+  "2 Raajaaon",
+  "1 Itihaas",
+  "2 Itihaas",
+  "Ejra",
+  "Nahemyaah",
+  "Ester",
+  "Ayyoob",
+  "Bhajan Sanhita",
+  "Neetivchan",
+  "Sabhopadeshak",
+  "Shreshthageet",
+  "Yashaayaah",
+  "Yirmayaah",
+  "Vilaapgeet",
+  "Yahejkel",
+  "Daaniyyel",
+  "Hoshe",
+  "Yoel",
+  "Aamos",
+  "Obadyaah",
+  "Yona",
+  "Meeka",
+  "Nahoom",
+  "Habakkook",
+  "Sapanyaah",
+  "Haaggai",
+  "Jakaryaah",
+  "Malaakee",
+  "Mattee",
+  "Markus",
+  "Looka",
+  "Yoohanna",
+  "Preriton ke Kaam",
+  "Romiyon",
+  "1 Kurinthiyon",
+  "2 Kurinthiyon",
+  "Galaatiyon",
+  "Iphisiyon",
+  "Philippiyon",
+  "Kulussiyon",
+  "1 Thissaluneekiyon",
+  "2 Thissaluneekiyon",
+  "1 Teemuthiyus",
+  "2 Teemuthiyus",
+  "Teetus",
+  "Philemon",
+  "Ibraaniyon",
+  "Yaakoob",
+  "1 Patras",
+  "2 Patras",
+  "1 Yoohanna",
+  "2 Yoohanna",
+  "3 Yoohanna",
+  "Yahooda",
+  "Prakaashitavaakya",
+];
+
+const BOOKS: Record<Exclude<ReadingLanguage, 'en'>, string[]> = {
+  id: ID_BOOKS,
+  hi: HI_BOOKS,
+  'hi-Latn': HI_LATN_BOOKS,
+};
+
+// English spellings that can appear in references, longest first so that
+// e.g. "1 John" wins over "John". Variants map to their canonical index.
+const EN_LOOKUP: [string, number][] = [
+  ...EN_BOOKS.map((b, i) => [b.toLowerCase(), i] as [string, number]),
+  ['psalms', 18] as [string, number],
+  ['song of songs', 21] as [string, number],
+].sort((a, b) => b[0].length - a[0].length);
+
+/**
+ * Turn an English reference such as "Genesis 1-2" or "Psalm 23:1-6" into the
+ * reading language, e.g. "Kejadian 1-2" or "भजन संहिता 23:1-6".
+ */
+export function localizeReference(reference: string, version: BibleVersion): string {
+  const lang = readingLanguage(version);
+  if (lang === 'en') return reference;
+  const lower = reference.toLowerCase();
+  for (const [name, i] of EN_LOOKUP) {
+    if (lower.startsWith(name) && (lower.length === name.length || lower[name.length] === ' ')) {
+      return BOOKS[lang][i] + reference.slice(name.length);
+    }
+  }
+  return reference;
+}
+
+export function chapterLabel(version: BibleVersion): string {
+  switch (readingLanguage(version)) {
+    case 'id': return 'Pasal';
+    case 'hi': return 'अध्याय';
+    case 'hi-Latn': return "Adhyaay";
+    default: return 'Chapter';
+  }
+}
+
+const HI_LATN_WEEKDAYS = ["Ravivaar", "Somvaar", "Mangalvaar", "Budhvaar", "Guruvaar", "Shukravaar", "Shanivaar"];
+const HI_LATN_MONTHS = ["Janvaree", "Farvaree", "Maarch", "Aprail", "Maee", "Joon", "Julaaee", "Agast", "Sitambar", "Aktoobar", "Navambar", "Disambar"];
+
+function part(date: Date, timeZone: string | undefined, opts: Intl.DateTimeFormatOptions, locale = 'en-US') {
+  return new Intl.DateTimeFormat(locale, { timeZone, ...opts }).format(date);
+}
+
+/** Weekday name, e.g. "Tuesday", "Selasa", "मंगलवार", "Mangalvaar". */
+export function formatWeekday(date: Date, version: BibleVersion, timeZone?: string): string {
+  switch (readingLanguage(version)) {
+    case 'id': return part(date, timeZone, { weekday: 'long' }, 'id-ID');
+    case 'hi': return part(date, timeZone, { weekday: 'long' }, 'hi-IN');
+    case 'hi-Latn': {
+      const order = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return HI_LATN_WEEKDAYS[order.indexOf(part(date, timeZone, { weekday: 'short' }))];
+    }
+    default: return part(date, timeZone, { weekday: 'long' });
+  }
+}
+
+/** Month and day, e.g. "December 1st", "1 Desember", "1 दिसंबर", "1 Disambar". */
+export function formatMonthDay(date: Date, version: BibleVersion, timeZone?: string): string {
+  const day = parseInt(part(date, timeZone, { day: 'numeric' }), 10);
+  switch (readingLanguage(version)) {
+    case 'id': return `${day} ${part(date, timeZone, { month: 'long' }, 'id-ID')}`;
+    case 'hi': return `${day} ${part(date, timeZone, { month: 'long' }, 'hi-IN')}`;
+    case 'hi-Latn': {
+      const m = parseInt(part(date, timeZone, { month: 'numeric' }), 10);
+      return `${day} ${HI_LATN_MONTHS[m - 1]}`;
+    }
+    default: {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = day % 100;
+      return `${part(date, timeZone, { month: 'long' })} ${day + (s[(v - 20) % 10] || s[v] || s[0])}`;
+    }
+  }
+}

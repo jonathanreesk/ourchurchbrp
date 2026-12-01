@@ -5,6 +5,8 @@ import { ReadingPlan as ReadingPlanType, BibleVersion } from '../types';
 import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
 import { HindiScriptToggle } from './HindiScriptToggle';
+import { ShareButton } from './ShareButton';
+import { localizeReference, chapterLabel, formatWeekday, formatMonthDay } from '../lib/readingLanguage';
 import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
@@ -163,9 +165,6 @@ export function ReadingPlan() {
     try { localStorage.setItem(TEXT_SIZE_KEY, String(size)); } catch { /* storage unavailable */ }
   }
 
-  const getDayOfWeek = (date: Date) => {
-    return date.toLocaleDateString('en-US', { weekday: 'long' });
-  };
 
   const expandBookName = (reference: string): string => {
     // Book name mapping for abbreviations
@@ -199,19 +198,6 @@ export function ReadingPlan() {
     return reference;
   };
 
-  const formatDate = (date: Date) => {
-    const month = date.toLocaleDateString('en-US', { month: 'long' });
-    const day = date.getDate();
-
-    // Add ordinal suffix (1st, 2nd, 3rd, 4th, etc.)
-    const getOrdinalSuffix = (n: number) => {
-      const s = ["th", "st", "nd", "rd"];
-      const v = n % 100;
-      return n + (s[(v - 20) % 10] || s[v] || s[0]);
-    };
-
-    return `${month} ${getOrdinalSuffix(day)}`;
-  };
 
   const isToday = currentDate.toDateString() === getCSTDate().toDateString();
 
@@ -257,11 +243,11 @@ export function ReadingPlan() {
                     <Calendar className="w-5 h-5" />
                   </button>
                   <span className="text-sm font-medium uppercase tracking-wide">
-                    {getDayOfWeek(currentDate)}
+                    {formatWeekday(currentDate, version)}
                   </span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold">
-                  {formatDate(currentDate)}
+                  {formatMonthDay(currentDate, version)}
                 </h2>
 
                 {showDatePicker && (
@@ -303,9 +289,12 @@ export function ReadingPlan() {
             {reading ? (
               <>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-                  <h3 className="text-lg font-semibold text-slate-900">
-                    Today's Reading
-                  </h3>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-slate-900">
+                      Today's Reading
+                    </h3>
+                    <ShareButton reading={reading.reading} />
+                  </div>
                   <div className="flex items-start gap-2 sm:gap-3">
                     <TextSizeControl size={textSize} onChange={changeTextSize} />
                     <VersionSelector
@@ -357,7 +346,7 @@ export function ReadingPlan() {
                     ) : (
                       <div className="bg-slate-50 rounded-xl p-4 sm:p-6">
                         <h4 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 text-center">
-                          {expandBookName(selectedPassage)}
+                          {localizeReference(expandBookName(selectedPassage), version)}
                         </h4>
                         <div className="flex justify-center -mt-1 mb-4 empty:hidden">
                           <HindiScriptToggle version={version} onChange={setVersion} />
@@ -372,7 +361,7 @@ export function ReadingPlan() {
                                 return (
                                   <div key={idx} className="mt-6 mb-3 first:mt-0">
                                     <h5 className="text-2xl font-bold text-slate-900">
-                                      Chapter {chapterNum}
+                                      {chapterLabel(version)} {chapterNum}
                                     </h5>
                                   </div>
                                 );
