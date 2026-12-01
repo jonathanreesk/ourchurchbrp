@@ -6,7 +6,7 @@ import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
 import { HindiScriptToggle } from './HindiScriptToggle';
 import { ShareButton } from './ShareButton';
-import { localizeReference, shortReference, chapterLabel, formatWeekday, formatMonthDay } from '../lib/readingLanguage';
+import { localizeReference, shortReference, chapterLabel, formatWeekday, formatMonthDay, shareMessage, sharePathSegment, versionFromLocation } from '../lib/readingLanguage';
 import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
@@ -17,8 +17,15 @@ function getCSTDate() {
 const VERSION_KEY = 'bible-version';
 const ALL_VERSIONS: BibleVersion[] = ['ESV', 'NIV', 'NLT', 'AYT', 'HIN', 'HINR'];
 
-/** The version the reader picked last time, so they don't have to choose it again. */
+/** The version the reader picked last time, so they don't have to choose it again.
+ *  A language share link (e.g. ?v=hin) wins, and is remembered. */
 function loadVersion(): BibleVersion {
+  const fromLink = versionFromLocation(window.location.pathname, window.location.search);
+  if (fromLink) {
+    try { localStorage.setItem(VERSION_KEY, fromLink); } catch { /* storage unavailable */ }
+    window.history.replaceState(window.history.state, '', '/');
+    return fromLink;
+  }
   try {
     const v = localStorage.getItem(VERSION_KEY) as BibleVersion | null;
     if (v && ALL_VERSIONS.includes(v)) return v;
@@ -293,7 +300,15 @@ export function ReadingPlan() {
                     <h3 className="text-lg font-semibold text-slate-900">
                       Today's Reading
                     </h3>
-                    <ShareButton reading={reading.reading} />
+                    <ShareButton
+                      text={shareMessage(
+                        version === 'ESV' || version === 'NIV' || version === 'NLT'
+                          ? reading.reading
+                          : reading.reading.split(';').map(p => localizeReference(expandBookName(p.trim()), version)).join('; '),
+                        version
+                      )}
+                      url={`${window.location.origin}/${sharePathSegment(version) ? `?v=${sharePathSegment(version)}` : ''}`}
+                    />
                   </div>
                   <div className="flex items-start gap-2 sm:gap-3">
                     <TextSizeControl size={textSize} onChange={changeTextSize} />

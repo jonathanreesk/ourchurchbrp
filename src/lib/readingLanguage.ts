@@ -541,3 +541,60 @@ export function formatMonthDay(date: Date, version: BibleVersion, timeZone?: str
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Sharing in the reader's language
+// ---------------------------------------------------------------------------
+
+/** Short path segment for language-specific share links, e.g. /brp/hin. */
+const SHARE_PATHS: Partial<Record<BibleVersion, string>> = { AYT: 'ayt', HIN: 'hin', HINR: 'hinr' };
+
+export function sharePathSegment(version: BibleVersion): string | null {
+  return SHARE_PATHS[version] ?? null;
+}
+
+/** The version a share link points at, from a path like "/brp/hin" or a "?v=hin" query. */
+export function versionFromLocation(pathname: string, search = ''): BibleVersion | null {
+  const fromQuery = new URLSearchParams(search).get('v');
+  const segment = (fromQuery ?? pathname.split('/').filter(Boolean).pop() ?? '').toLowerCase();
+  const match = (Object.entries(SHARE_PATHS) as [BibleVersion, string][]).find(([, s]) => s === segment);
+  return match ? match[0] : null;
+}
+
+/** Message used when sharing today's reading, in the reading's language. */
+export function shareMessage(passages: string, version: BibleVersion): string {
+  switch (readingLanguage(version)) {
+    case 'id': return `Ayo baca Alkitab bersama saya hari ini: ${passages}`;
+    case 'hi': return `आज के बाइबल पाठ में मेरे साथ जुड़िए: ${passages}`;
+    case 'hi-Latn': return `Aaj ke Bible paath mein mere saath judiye: ${passages}`;
+    default: return `Join me in today's Bible reading: ${passages}`;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Audio voice names (Adam / Eve) in the reading's language
+// ---------------------------------------------------------------------------
+
+const VOICE_TEXT: Record<ReadingLanguage, Record<'onyx' | 'shimmer', { label: string; description: string }>> = {
+  en: {
+    onyx: { label: 'Adam', description: 'Deep, warm, authoritative' },
+    shimmer: { label: 'Eve', description: 'Soft, warm female voice' },
+  },
+  id: {
+    onyx: { label: 'Adam', description: 'Dalam, hangat, berwibawa' },
+    shimmer: { label: 'Hawa', description: 'Suara wanita yang lembut dan hangat' },
+  },
+  hi: {
+    onyx: { label: 'आदम', description: 'गहरी, गर्म, प्रभावशाली आवाज़' },
+    shimmer: { label: 'हव्वा', description: 'कोमल, मधुर स्त्री आवाज़' },
+  },
+  'hi-Latn': {
+    onyx: { label: 'Aadam', description: 'Gahri, garm, prabhaavshaali aavaaz' },
+    shimmer: { label: 'Havva', description: 'Komal, madhur stree aavaaz' },
+  },
+};
+
+export function voiceText(voice: string, version: BibleVersion): { label: string; description: string } | null {
+  const v = VOICE_TEXT[readingLanguage(version)][voice as 'onyx' | 'shimmer'];
+  return v ?? null;
+}
