@@ -564,10 +564,10 @@ export function versionFromLocation(pathname: string, search = ''): BibleVersion
 /** Message used when sharing today's reading, in the reading's language. */
 export function shareMessage(passages: string, version: BibleVersion): string {
   switch (readingLanguage(version)) {
-    case 'id': return `Ayo baca Alkitab bersama saya hari ini: ${passages}`;
-    case 'hi': return `आज के बाइबल पाठ में मेरे साथ जुड़िए: ${passages}`;
-    case 'hi-Latn': return `Aaj ke Bible paath mein mere saath judiye: ${passages}`;
-    default: return `Join me in today's Bible reading: ${passages}`;
+    case 'id': return `Baca bersama saya hari ini: ${passages}`;
+    case 'hi': return `आज मेरे साथ पढ़ें: ${passages}`;
+    case 'hi-Latn': return `Aaj mere saath padhein: ${passages}`;
+    default: return `Read with me today: ${passages}`;
   }
 }
 
