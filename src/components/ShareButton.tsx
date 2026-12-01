@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Share2, Check } from 'lucide-react';
 
 interface ShareButtonProps {
-  /** The day's reading, e.g. "Gen 1-2; Matt 1". */
-  reading?: string;
+  /** Message to share, already in the reader's language. */
+  text: string;
+  /** Link to share (opens the app in the same language). */
+  url: string;
   dark?: boolean;
 }
 
@@ -11,15 +13,10 @@ interface ShareButtonProps {
  * Opens the phone's share sheet with today's reading and a link to the app.
  * Where sharing isn't supported (most desktops), copies the link instead.
  */
-export function ShareButton({ reading, dark = false }: ShareButtonProps) {
+export function ShareButton({ text, url, dark = false }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleShare() {
-    const url = window.location.origin + window.location.pathname;
-    const text = reading
-      ? `Join me in today's Bible reading: ${reading}`
-      : 'Join me in the daily Bible reading';
-
     if (navigator.share) {
       try {
         await navigator.share({ title: 'BRP 2026', text, url });

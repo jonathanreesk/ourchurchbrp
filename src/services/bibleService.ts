@@ -46,6 +46,33 @@ async function loadBibleVersion(version: BibleVersion): Promise<any> {
   }
 }
 
+// Cache for per-book Bible files ("ESV/job" -> chapters)
+const bookCache: Record<string, Promise<any>> = {};
+
+/**
+ * Load just one book of a version (a few dozen KB) instead of the whole Bible
+ * (several MB). Returns the same shape as the full file: { [book]: chapters }.
+ * Falls back to the full file when per-book files aren't there (e.g. in dev).
+ */
+async function loadBookData(version: BibleVersion, book: string): Promise<any> {
+  const slug = book.toLowerCase().replace(/\s+/g, '_');
+  const key = `${version}/${slug}`;
+  if (!bookCache[key]) {
+    bookCache[key] = (async () => {
+      if (bibleCache[version]) return bibleCache[version];
+      try {
+        const res = await fetch(`/bible/${version}/${slug}.json`);
+        if (res.ok && (res.headers.get('Content-Type') ?? '').includes('json')) {
+          return { [book]: await res.json() };
+        }
+      } catch { /* fall back to the full file */ }
+      return loadBibleVersion(version);
+    })();
+    bookCache[key].catch(() => delete bookCache[key]);
+  }
+  return bookCache[key];
+}
+
 function parseReference(reference: string): { book: string; chapter: string; verses?: string } | null {
   // Clean up the reference
   const cleaned = reference.trim();
@@ -78,7 +105,6 @@ function parseReference(reference: string): { book: string; chapter: string; ver
 
 async function fetchPassage(reference: string, version: BibleVersion): Promise<string> {
   try {
-    const bibleData = await loadBibleVersion(version);
     const parsed = parseReference(reference);
 
     if (!parsed) {
@@ -86,6 +112,7 @@ async function fetchPassage(reference: string, version: BibleVersion): Promise<s
     }
 
     const { book, chapter, verses } = parsed;
+    const bibleData = await loadBookData(version, book);
 
     // Check if book exists
     if (!bibleData[book]) {
