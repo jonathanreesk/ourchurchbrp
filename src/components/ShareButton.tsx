@@ -19,13 +19,14 @@ export function ShareButton({ text, url, dark = false }: ShareButtonProps) {
   async function handleShare() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'BRP 2026', text, url });
+        // Link on its own line under the message (WhatsApp otherwise runs them together)
+        await navigator.share({ title: 'BRP 2026', text: `${text}\n\n${url}` });
       } catch { /* user closed the share sheet */ }
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await navigator.clipboard.writeText(`${text}\n\n${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { /* clipboard unavailable */ }
