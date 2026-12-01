@@ -598,3 +598,95 @@ export function voiceText(voice: string, version: BibleVersion): { label: string
   const v = VOICE_TEXT[readingLanguage(version)][voice as 'onyx' | 'shimmer'];
   return v ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Audio player messages and labels in the reading's language
+// ---------------------------------------------------------------------------
+
+export interface PlayerText {
+  listen: string;
+  closeAudio: string;
+  loading: string;
+  preparing: string;
+  notAvailable: string;
+  failed: string;
+  retry: string;
+  play: string;
+  pause: string;
+  loadingNext: string;
+  seek: string;
+  mute: string;
+  unmute: string;
+  restart: string;
+}
+
+const PLAYER_TEXT: Record<ReadingLanguage, PlayerText> = {
+  en: {
+    listen: 'Listen',
+    closeAudio: 'Close audio',
+    loading: 'Loading audio…',
+    preparing: 'Preparing audio, this can take up to a minute the first time…',
+    notAvailable: "Audio isn't available for this passage yet",
+    failed: "Couldn't load audio",
+    retry: 'Retry',
+    play: 'Play',
+    pause: 'Pause',
+    loadingNext: 'Loading next part',
+    seek: 'Seek',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    restart: 'Restart',
+  },
+  id: {
+    listen: 'Dengarkan',
+    closeAudio: 'Tutup audio',
+    loading: 'Memuat audio…',
+    preparing: 'Menyiapkan audio, pertama kali bisa memakan waktu hingga satu menit…',
+    notAvailable: 'Audio untuk bacaan ini belum tersedia',
+    failed: 'Audio gagal dimuat',
+    retry: 'Coba lagi',
+    play: 'Putar',
+    pause: 'Jeda',
+    loadingNext: 'Memuat bagian berikutnya',
+    seek: 'Geser posisi',
+    mute: 'Bisukan',
+    unmute: 'Bunyikan',
+    restart: 'Putar dari awal',
+  },
+  hi: {
+    listen: 'सुनें',
+    closeAudio: 'ऑडियो बंद करें',
+    loading: 'ऑडियो लोड हो रहा है…',
+    preparing: 'ऑडियो तैयार हो रहा है, पहली बार इसमें एक मिनट तक लग सकता है…',
+    notAvailable: 'इस पाठ का ऑडियो अभी उपलब्ध नहीं है',
+    failed: 'ऑडियो लोड नहीं हो सका',
+    retry: 'फिर से कोशिश करें',
+    play: 'चलाएँ',
+    pause: 'रोकें',
+    loadingNext: 'अगला भाग लोड हो रहा है',
+    seek: 'आगे-पीछे करें',
+    mute: 'आवाज़ बंद करें',
+    unmute: 'आवाज़ चालू करें',
+    restart: 'शुरू से चलाएँ',
+  },
+  'hi-Latn': {
+    listen: 'Sunein',
+    closeAudio: 'Audio band karein',
+    loading: 'Audio load ho raha hai…',
+    preparing: 'Audio taiyaar ho raha hai, pehli baar mein ek minute tak lag sakta hai…',
+    notAvailable: 'Is paath ka audio abhi uplabdh naheen hai',
+    failed: 'Audio load naheen ho saka',
+    retry: 'Phir se koshish karein',
+    play: 'Chalaayein',
+    pause: 'Rokein',
+    loadingNext: 'Agla bhaag load ho raha hai',
+    seek: 'Aage-peeche karein',
+    mute: 'Aavaaz band karein',
+    unmute: 'Aavaaz chaalu karein',
+    restart: 'Shuru se chalaayein',
+  },
+};
+
+export function playerText(version: BibleVersion): PlayerText {
+  return PLAYER_TEXT[readingLanguage(version)];
+}
