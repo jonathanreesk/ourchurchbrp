@@ -6,7 +6,7 @@ import { fetchReadingPassages } from '../services/bibleService';
 import { VersionSelector } from './VersionSelector';
 import { HindiScriptToggle } from './HindiScriptToggle';
 import { ShareButton } from './ShareButton';
-import { localizeReference, chapterLabel, formatWeekday, formatMonthDay } from '../lib/readingLanguage';
+import { localizeReference, shortReference, chapterLabel, formatWeekday, formatMonthDay } from '../lib/readingLanguage';
 import { TextSizeControl, MIN_TEXT_SIZE, MAX_TEXT_SIZE } from './TextSizeControl';
 
 function getCSTDate() {
@@ -325,7 +325,7 @@ export function ReadingPlan() {
                         <span className={`text-lg font-semibold whitespace-nowrap ${
                           isSelected ? 'text-blue-900' : isCompleted ? 'text-green-900' : 'text-slate-700 group-hover:text-slate-900'
                         }`}>
-                          {trimmedPassage}
+                          {shortReference(expandBookName(trimmedPassage), trimmedPassage, version)}
                         </span>
                         {isCompleted && (
                           <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />

@@ -326,6 +326,26 @@ export function localizeReference(reference: string, version: BibleVersion): str
   return reference;
 }
 
+// AYT's own short book names (as used in the AYT source), e.g. "Kej", "Mzm".
+const ID_SHORT_BOOKS = ["Kej", "Kel", "Im", "Bil", "Ul", "Yos", "Hak", "Rut", "1Sam", "2Sam", "1Raj", "2Raj", "1Taw", "2Taw", "Ezr", "Neh", "Est", "Ayb", "Mzm", "Ams", "Pkh", "Kid", "Yes", "Yer", "Rat", "Yeh", "Dan", "Hos", "Yl", "Am", "Ob", "Yun", "Mi", "Nah", "Hab", "Zef", "Hag", "Za", "Mal", "Mat", "Mrk", "Luk", "Yoh", "Kis", "Rm", "1Kor", "2Kor", "Gal", "Ef", "Flp", "Kol", "1Tes", "2Tes", "1Tim", "2Tim", "Tit", "Flm", "Ibr", "Yak", "1Ptr", "2Ptr", "1Yoh", "2Yoh", "3Yoh", "Yud", "Why"];
+
+/**
+ * Short label for a passage button, e.g. "Gen 1-2" -> "Kej 1-2" for AYT.
+ * Takes the full English reference (after expanding abbreviations) and the
+ * original short reference; returns the original for versions without
+ * standard short names.
+ */
+export function shortReference(fullEnglishReference: string, original: string, version: BibleVersion): string {
+  if (readingLanguage(version) !== 'id') return original;
+  const lower = fullEnglishReference.toLowerCase();
+  for (const [name, i] of EN_LOOKUP) {
+    if (lower.startsWith(name) && (lower.length === name.length || lower[name.length] === ' ')) {
+      return ID_SHORT_BOOKS[i] + fullEnglishReference.slice(name.length);
+    }
+  }
+  return original;
+}
+
 export function chapterLabel(version: BibleVersion): string {
   switch (readingLanguage(version)) {
     case 'id': return 'Pasal';
