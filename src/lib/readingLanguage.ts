@@ -690,3 +690,102 @@ const PLAYER_TEXT: Record<ReadingLanguage, PlayerText> = {
 export function playerText(version: BibleVersion): PlayerText {
   return PLAYER_TEXT[readingLanguage(version)];
 }
+
+// ---------------------------------------------------------------------------
+// "Add to Home Screen" install guide in the reading's language.
+// iPhone menu labels are shown in English too, since the phone's own
+// language may differ from the reading language.
+// ---------------------------------------------------------------------------
+
+export interface InstallText {
+  install: string;
+  installApp: string;
+  title: string;
+  intro: string;
+  step1: string;
+  step1Hint: string;
+  step2: string;
+  step2Hint: string;
+  step3: string;
+  step3Hint: string;
+  tipTitle: string;
+  tip: string;
+  gotIt: string;
+  dontShow: string;
+  close: string;
+}
+
+const INSTALL_TEXT: Record<ReadingLanguage, InstallText> = {
+  en: {
+    install: 'Install',
+    installApp: 'Install app',
+    title: 'Add BRP 2026 to your Home Screen',
+    intro: 'Open it like an app, one tap from your home screen.',
+    step1: 'Tap the Share button',
+    step1Hint: "In Safari it's at the bottom of the screen. Don't see it? Tap ••• first.",
+    step2: 'Choose "Add to Home Screen"',
+    step2Hint: 'Scroll down the list if you need to.',
+    step3: 'Tap "Add"',
+    step3Hint: 'BRP 2026 appears on your home screen.',
+    tipTitle: 'Screen Time tip',
+    tip: 'Once it\'s added, go to Settings › Screen Time › Always Allowed and add BRP 2026, so it stays open to you when limits are on.',
+    gotIt: 'Got it',
+    dontShow: "Don't show this again",
+    close: 'Close',
+  },
+  id: {
+    install: 'Pasang',
+    installApp: 'Pasang aplikasi',
+    title: 'Tambahkan BRP 2026 ke Layar Utama',
+    intro: 'Buka seperti aplikasi, cukup satu ketukan dari layar utama.',
+    step1: 'Ketuk tombol Bagikan',
+    step1Hint: 'Di Safari ada di bagian bawah layar. Tidak terlihat? Ketuk ••• dulu.',
+    step2: 'Pilih "Add to Home Screen" (Tambah ke Layar Utama)',
+    step2Hint: 'Gulir ke bawah daftar jika perlu.',
+    step3: 'Ketuk "Add" (Tambah)',
+    step3Hint: 'BRP 2026 akan muncul di layar utama Anda.',
+    tipTitle: 'Tips Durasi Layar',
+    tip: 'Setelah ditambahkan, buka Pengaturan › Durasi Layar › Selalu Diizinkan lalu tambahkan BRP 2026, agar tetap bisa dibuka saat batas aktif.',
+    gotIt: 'Mengerti',
+    dontShow: 'Jangan tampilkan lagi',
+    close: 'Tutup',
+  },
+  hi: {
+    install: 'इंस्टॉल',
+    installApp: 'ऐप इंस्टॉल करें',
+    title: 'BRP 2026 को अपनी होम स्क्रीन पर जोड़ें',
+    intro: 'इसे ऐप की तरह खोलें, होम स्क्रीन से बस एक टैप में।',
+    step1: 'शेयर बटन पर टैप करें',
+    step1Hint: 'Safari में यह स्क्रीन के नीचे होता है। न दिखे तो पहले ••• पर टैप करें।',
+    step2: '"Add to Home Screen" (होम स्क्रीन में जोड़ें) चुनें',
+    step2Hint: 'ज़रूरत हो तो सूची में नीचे स्क्रॉल करें।',
+    step3: '"Add" (जोड़ें) पर टैप करें',
+    step3Hint: 'BRP 2026 आपकी होम स्क्रीन पर आ जाएगा।',
+    tipTitle: 'स्क्रीन टाइम सुझाव',
+    tip: 'जोड़ने के बाद Settings › Screen Time › Always Allowed (सेटिंग्स › स्क्रीन टाइम › हमेशा अनुमत) में BRP 2026 जोड़ें, ताकि सीमाएँ लगी होने पर भी यह खुल सके।',
+    gotIt: 'ठीक है',
+    dontShow: 'फिर से न दिखाएँ',
+    close: 'बंद करें',
+  },
+  'hi-Latn': {
+    install: 'Install',
+    installApp: 'App install karein',
+    title: 'BRP 2026 ko apni home screen par jodein',
+    intro: 'Ise app ki tarah kholein, home screen se bas ek tap mein.',
+    step1: 'Share button par tap karein',
+    step1Hint: 'Safari mein yah screen ke neeche hota hai. Na dikhe to pehle ••• par tap karein.',
+    step2: '"Add to Home Screen" chunein',
+    step2Hint: 'Zaroorat ho to list mein neeche scroll karein.',
+    step3: '"Add" par tap karein',
+    step3Hint: 'BRP 2026 aapki home screen par aa jaayega.',
+    tipTitle: 'Screen Time sujhaav',
+    tip: 'Jodne ke baad Settings › Screen Time › Always Allowed mein jaakar BRP 2026 jodein, taaki seemaayein lagi hone par bhi yah khul sake.',
+    gotIt: 'Theek hai',
+    dontShow: 'Phir se na dikhaayein',
+    close: 'Band karein',
+  },
+};
+
+export function installText(version: BibleVersion): InstallText {
+  return INSTALL_TEXT[readingLanguage(version)];
+}
